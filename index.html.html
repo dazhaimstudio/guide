@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dazhaim — Ремонт под ключ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A96E;
+    --gold-light: #e0c48a;
+    --gold-dim: rgba(201,169,110,0.15);
+    --gold-border: rgba(201,169,110,0.3);
+    --black: #080808;
+    --dark: #0e0e0e;
+    --card: #111111;
+    --text: rgba(255,255,255,0.82);
+    --muted: rgba(255,255,255,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── GOLD DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 auto 60px;
+    max-width: 200px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold-border);
+  }
+  .diamond {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* ═══════════════════════════════
+     HERO
+  ═══════════════════════════════ */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px;
+    overflow: hidden;
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(201,169,110,0.07) 0%, transparent 70%);
+  }
+
+  /* animated vertical line */
+  .hero-line {
+    position: absolute;
+    top: 0; left: 50%;
+    width: 1px;
+    height: 0;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    animation: lineGrow 2s ease forwards 0.3s;
+  }
+  @keyframes lineGrow {
+    to { height: 100%; }
+  }
+
+  /* corner marks */
+  .corner {
+    position: absolute;
+    width: 36px; height: 36px;
+    border-color: var(--gold-border);
+    border-style: solid;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.5s;
+  }
+  .corner-tl { top: 32px; left: 32px; border-width: 1px 0 0 1px; }
+  .corner-tr { top: 32px; right: 32px; border-width: 1px 1px 0 0; }
+  .corner-bl { bottom: 32px; left: 32px; border-width: 0 0 1px 1px; }
+  .corner-br { bottom: 32px; right: 32px; border-width: 0 1px 1px 0; }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(44px, 8vw, 100px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease forwards 1s;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(12px, 1.5vw, 14px);
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0 auto 48px;
+    width: min(420px, 88vw);
+    text-align: center;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease forwards 1.5s;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-subtitle-line {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 200;
+    font-style: normal;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease forwards 1.2s;
+  }
+
+  .hero-diamond-divider {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease forwards 1.3s;
+  }
+
+  .hero-handle {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease forwards 0.8s;
+    margin-bottom: 20px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 2.2s;
+  }
+  .scroll-hint span {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .scroll-arrow {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.15); }
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ═══════════════════════════════
+     SECTION WRAPPER
+  ═══════════════════════════════ */
+  section {
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 60px;
+    color: #fff;
+  }
+
+  /* ═══════════════════════════════
+     STAGE CARDS
+  ═══════════════════════════════ */
+  .stages-grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  .stage-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-left: 2px solid var(--gold);
+    padding: 36px 36px 36px 44px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 32px;
+    align-items: start;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .stage-card:hover {
+    border-left-color: var(--gold-light);
+    box-shadow: -4px 0 24px rgba(201,169,110,0.15);
+  }
+
+  .stage-card::after {
+    content: '@ainur.utezhan.design';
+    position: absolute;
+    top: 16px; right: 20px;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: rgba(201,169,110,0.25);
+    text-transform: lowercase;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+  }
+
+  .stage-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(64px, 8vw, 96px);
+    font-weight: 300;
+    color: rgba(201,169,110,0.08);
+    line-height: 1;
+    margin-top: -10px;
+    user-select: none;
+    transition: color 0.3s;
+  }
+
+  .stage-card:hover .stage-num {
+    color: rgba(201,169,110,0.15);
+  }
+
+  .stage-content {}
+
+  .stage-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 400;
+    color: #fff;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .stage-sub {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  .stage-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stage-items li {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .stage-items li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 9px;
+    width: 6px; height: 6px;
+    border: 1px solid var(--gold);
+    transform: rotate(45deg);
+  }
+
+  .stage-items li strong {
+    color: #fff;
+    font-weight: 400;
+  }
+
+  /* ═══════════════════════════════
+     CONTROL BLOCK
+  ═══════════════════════════════ */
+  #control {
+    padding: 100px 24px;
+    background: linear-gradient(135deg, #0a0a0a 0%, #0f0f0f 100%);
+  }
+
+  .control-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .control-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 640px) {
+    .control-grid { grid-template-columns: 1fr; }
+  }
+
+  .control-item {
+    background: var(--card);
+    padding: 40px;
+    border-top: 1px solid var(--gold-border);
+    position: relative;
+  }
+
+  .control-item-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+
+  .control-item h3 {
+    font-size: clamp(20px, 2.5vw, 26px);
+    font-weight: 400;
+    color: #fff;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+
+  .control-item p {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+
+  .control-benefits {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  @media (max-width: 700px) {
+    .control-benefits { grid-template-columns: 1fr; }
+  }
+
+  .benefit {
+    text-align: center;
+    padding: 32px 20px;
+    border: 1px solid var(--gold-border);
+    position: relative;
+  }
+
+  .benefit::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 50%; transform: translateX(-50%);
+    width: 40px; height: 1px;
+    background: var(--gold);
+  }
+
+  .benefit-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .benefit h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .benefit p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* ═══════════════════════════════
+     SECRETS
+  ═══════════════════════════════ */
+  #secrets {
+    padding: 100px 24px;
+  }
+
+  .secrets-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .secrets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .secret-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.04);
+    padding: 40px 32px 32px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .secret-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .secret-overlay-num {
+    position: absolute;
+    bottom: -20px; right: -10px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 120px;
+    font-weight: 300;
+    color: rgba(201,169,110,0.05);
+    line-height: 1;
+    user-select: none;
+    transition: color 0.3s;
+  }
+
+  .secret-card:hover .secret-overlay-num {
+    color: rgba(201,169,110,0.09);
+  }
+
+  .secret-tag {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    border: 1px solid var(--gold-border);
+    padding: 4px 10px;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  .secret-card h3 {
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 400;
+    color: #fff;
+    margin-bottom: 14px;
+    line-height: 1.3;
+  }
+
+  .secret-card p {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ═══════════════════════════════
+     CTA
+  ═══════════════════════════════ */
+  #cta {
+    padding: 120px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(201,169,110,0.06) 0%, transparent 70%);
+  }
+
+  .cta-inner {
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .cta-title {
+    font-size: clamp(40px, 7vw, 80px);
+    font-weight: 300;
+    line-height: 1.05;
+    color: #fff;
+    margin-bottom: 24px;
+  }
+
+  .cta-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .cta-desc {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 52px;
+    letter-spacing: 0.02em;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    padding: 20px 48px;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.4s;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+    z-index: 0;
+  }
+
+  .cta-btn:hover::before {
+    transform: translateX(0);
+  }
+
+  .cta-btn:hover {
+    color: var(--black);
+  }
+
+  .cta-btn span { position: relative; z-index: 1; }
+
+  .cta-btn svg {
+    position: relative; z-index: 1;
+    transition: transform 0.3s;
+  }
+
+  .cta-btn:hover svg {
+    transform: translateX(4px);
+  }
+
+  /* ═══════════════════════════════
+     FOOTER
+  ═══════════════════════════════ */
+  footer {
+    padding: 48px 24px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .footer-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: #fff;
+  }
+
+  .footer-studio {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 200;
+  }
+
+  .footer-handle {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+  }
+
+  .footer-line {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-border), transparent);
+    max-width: 1100px;
+    margin: 0 auto 48px;
+  }
+
+  /* ═══════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════ */
+  @media (max-width: 768px) {
+    section { padding: 72px 20px; }
+
+    .stage-card {
+      grid-template-columns: 1fr;
+      padding: 28px 24px 28px 28px;
+    }
+
+    .stage-num {
+      font-size: 56px;
+      margin-bottom: -10px;
+    }
+
+    .stage-card::after { display: none; }
+
+    .corner { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .cta-btn { padding: 16px 32px; }
+    .footer-inner { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<div id="hero">
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="hero-handle">@ainur.utezhan.design</div>
+  <h1 class="hero-title">Структура<br><em>профессионального</em><br>ремонта</h1>
+  <div class="hero-subtitle-line">Пошаговый план &nbsp;·&nbsp; Dazhaim Studio</div>
+  <div class="hero-diamond-divider"><div class="diamond"></div></div>
+  <p class="hero-sub">Бесплатный гайд, который превратит хаос ремонта в чёткую систему. Пять этапов — ни шага назад.</p>
+
+  <div class="scroll-hint">
+    <span>листайте вниз</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<!-- ═══ STAGES ═══ -->
+<section id="stages">
+  <h2 class="section-title reveal reveal-delay-1">Пять этапов<br><em style="font-style:italic; color:var(--gold)">продуманного</em> ремонта</h2>
+
+  <div class="divider reveal reveal-delay-2">
+    <div class="diamond"></div>
+  </div>
+
+  <div class="stages-grid">
+
+    <div class="stage-card reveal reveal-delay-1">
+      <div class="stage-num">01</div>
+      <div class="stage-content">
+        <div class="stage-sub">Интеллектуальный этап</div>
+        <h3 class="stage-title">Планирование</h3>
+        <ul class="stage-items">
+          <li><strong>Технический проект:</strong> детальный план розеток, выключателей, привязка сантехники и точные замеры</li>
+          <li><strong>Смета до начала работ:</strong> ваш финансовый фундамент с точным просчётом</li>
+          <li><strong>Календарный план:</strong> чёткие сроки и понимание дня заезда</li>
+          <li>Закладываем <strong>+10%</strong> на непредвиденные расходы — «подушка безопасности»</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stage-card reveal reveal-delay-2">
+      <div class="stage-num">02</div>
+      <div class="stage-content">
+        <div class="stage-sub">Черновые работы</div>
+        <h3 class="stage-title">Инженерный «скелет»</h3>
+        <ul class="stage-items">
+          <li><strong>Демонтаж:</strong> снос перегородок, очистка стен до основания, вывоз мусора</li>
+          <li><strong>Геометрия:</strong> возведение стен, штукатурка, углы 90° под кухни и шкафы</li>
+          <li><strong>Инженерия:</strong> разводка канализации, водоснабжения и электросетей</li>
+          <li><strong>Стяжка пола:</strong> ровное основание с учётом финишных покрытий</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stage-card reveal reveal-delay-1">
+      <div class="stage-num">03</div>
+      <div class="stage-content">
+        <div class="stage-sub">White Box</div>
+        <h3 class="stage-title">Предчистовая отделка</h3>
+        <ul class="stage-items">
+          <li><strong>Шпатлёвка стен:</strong> идеальная подготовка под обои или покраску</li>
+          <li><strong>Гипсокартонные конструкции:</strong> потолочные короба, ниши под скрытые карнизы</li>
+          <li><strong>Подоконники и откосы:</strong> установка до финиша для безупречного результата</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stage-card reveal reveal-delay-2">
+      <div class="stage-num">04</div>
+      <div class="stage-content">
+        <div class="stage-sub">Лицо интерьера</div>
+        <h3 class="stage-title">Чистовая отделка</h3>
+        <ul class="stage-items">
+          <li><strong>Плиточные работы:</strong> керамогранит в санузлах, прихожих, на кухне</li>
+          <li><strong>Потолок и стены:</strong> натяжные системы, покраска, поклейка обоев</li>
+          <li><strong>Пол:</strong> ламинат, паркет или кварцвинил</li>
+          <li><strong>Двери — строго после пола:</strong> исключаем ошибки в зазорах</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stage-card reveal reveal-delay-1">
+      <div class="stage-num">05</div>
+      <div class="stage-content">
+        <div class="stage-sub">Финал</div>
+        <h3 class="stage-title">Квартира становится домом</h3>
+        <ul class="stage-items">
+          <li><strong>Электрика и сантехника:</strong> розетки, люстры, смесители, фаянс</li>
+          <li><strong>Мебель:</strong> монтаж встраиваемой кухни и шкафов, мягкая мебель</li>
+          <li><strong>Клининг:</strong> профессиональная уборка перед декором</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ CONTROL ═══ -->
+<div id="control">
+  <div class="control-inner">
+    <span class="section-label reveal">Надзор</span>
+    <h2 class="section-title reveal reveal-delay-1">Два вида контроля —<br>один <em style="font-style:italic; color:var(--gold)">результат</em></h2>
+
+    <div class="divider reveal reveal-delay-2"><div class="diamond"></div></div>
+
+    <div class="control-grid reveal reveal-delay-2">
+      <div class="control-item">
+        <div class="control-item-label">Авторский надзор</div>
+        <h3>Как должно быть</h3>
+        <p>Дизайнер следит за соответствием каждой детали эстетике и логике проекта. Ни один визуальный элемент не ускользнёт от внимания.</p>
+      </div>
+      <div class="control-item">
+        <div class="control-item-label">Технический надзор</div>
+        <h3>Как реально делается</h3>
+        <p>Контроль соблюдения строительных норм, технологий и качества материалов. Скрытые работы проверяются до того, как их закроют.</p>
+      </div>
+    </div>
+
+    <div class="control-benefits">
+      <div class="benefit reveal reveal-delay-1">
+        <span class="benefit-icon">◈</span>
+        <h4>Прозрачность</h4>
+        <p>Вы всегда знаете, на что уходит каждый тенге бюджета</p>
+      </div>
+      <div class="benefit reveal reveal-delay-2">
+        <span class="benefit-icon">◈</span>
+        <h4>Качество</h4>
+        <p>Проверка скрытых работ, которые невозможно исправить без демонтажа</p>
+      </div>
+      <div class="benefit reveal reveal-delay-3">
+        <span class="benefit-icon">◈</span>
+        <h4>Спокойствие</h4>
+        <p>Никаких ошибок и дорогостоящих переделок после заезда</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SECRETS ═══ -->
+<div id="secrets">
+  <div class="secrets-inner">
+    <span class="section-label reveal">Профессиональные советы</span>
+    <h2 class="section-title reveal reveal-delay-1">5 вещей,<br>которые <em style="font-style:italic; color:var(--gold)">важно знать</em></h2>
+
+    <div class="divider reveal reveal-delay-2"><div class="diamond"></div></div>
+
+    <div class="secrets-grid">
+      <div class="secret-card reveal reveal-delay-1">
+        <div class="secret-tag">01</div>
+        <div class="secret-overlay-num">01</div>
+        <h3>Согласование перепланировки</h3>
+        <p>Если планируете перепланировку — согласуйте её до начала работ. Это избавит от штрафов и проблем при продаже квартиры.</p>
+      </div>
+      <div class="secret-card reveal reveal-delay-2">
+        <div class="secret-tag">02</div>
+        <div class="secret-overlay-num">02</div>
+        <h3>Фотофиксация коммуникаций</h3>
+        <p>Перед зашивкой стен сфотографируйте все провода и трубы с привязкой к углам. Это спасёт при любом сверлении в будущем.</p>
+      </div>
+      <div class="secret-card reveal reveal-delay-3">
+        <div class="secret-tag">03</div>
+        <div class="secret-overlay-num">03</div>
+        <h3>Запас материалов +10%</h3>
+        <p>Плитка и обои из разных партий могут визуально отличаться. Берите запас сразу — найти точно такую же партию почти невозможно.</p>
+      </div>
+      <div class="secret-card reveal reveal-delay-1">
+        <div class="secret-tag">04</div>
+        <div class="secret-overlay-num">04</div>
+        <h3>Уровень пола заранее</h3>
+        <p>Если покрытия в комнатах разные, высота стяжки рассчитывается до начала работ — чтобы пол был в один уровень без порогов.</p>
+      </div>
+      <div class="secret-card reveal reveal-delay-2">
+        <div class="secret-tag">05</div>
+        <div class="secret-overlay-num">05</div>
+        <h3>Кухня — первый приоритет</h3>
+        <p>Проект кухни нужен до начала электрики. Выводы под технику должны совпадать с чертежами мебели до миллиметра — без исключений.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CTA ═══ -->
+<div id="cta">
+  <div class="cta-inner">
+    <h2 class="cta-title reveal">Готовы к ремонту<br>по сценарию<br><em>«заехал и живёшь»?</em></h2>
+    <p class="cta-desc reveal reveal-delay-1">
+      Запишитесь на первичную консультацию — наметим первые шаги<br>к дому вашей мечты. Это бесплатно и ни к чему не обязывает.
+    </p>
+    <a href="https://wa.me/77017332596" target="_blank" class="cta-btn reveal reveal-delay-2">
+      <span>Записаться на консультацию</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-line"></div>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-name">Айнур Утежан</div>
+      <div class="footer-studio">Руководитель дизайн-студии Dazhaim</div>
+    </div>
+    <div class="footer-handle">@ainur.utezhan.design</div>
+    <div style="font-size:10px; color:var(--muted); letter-spacing:0.1em;">
+      WhatsApp: +7 701 733 25 96
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
